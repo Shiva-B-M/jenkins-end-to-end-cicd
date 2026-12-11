@@ -3,7 +3,7 @@ const express = require('express');
 const app = express();
 
 app.get('/', (req, res) => {
-    res.send('Hello! CI/CD Pipeline is working successfully!');
+    res.send('Hello! CI/CD Pipeline is working successfully! after updating');
 });
 
 app.get('/health', (req, res) => {
