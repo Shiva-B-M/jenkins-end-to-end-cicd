@@ -22,7 +22,7 @@ pipeline {
         stage('Run Test Cases') {
             steps {
                 echo 'Executing application test cases'
-                sh 'npm test'
+                sh 'node ./node_modules/jest/bin/jest.js'
             }
         }
 
