@@ -2,6 +2,9 @@
 pipeline {
 
     agent { label 'Slave 1' }
+    environment {
+    DEPLOY_HOST = '43.204.212.6'
+    }
 
     stages {
 
@@ -59,6 +62,33 @@ pipeline {
                         docker push shivabm/jenkins-cicd-app:latest
 
                         docker logout
+                    '''
+                }
+            }
+        }
+        stage('Deploy to AWS EC2') {
+            steps {
+                echo 'Deploying application to AWS EC2'
+
+                withCredentials([
+                    sshUserPrivateKey(
+                        credentialsId: 'deployment-ec2-ssh',
+                        keyFileVariable: 'SSH_KEY',
+                        usernameVariable: 'SSH_USER'
+                    )
+                ]) {
+                    sh '''
+                        ssh -i "$SSH_KEY" \
+                        -o StrictHostKeyChecking=yes \
+                        "$SSH_USER@$DEPLOY_HOST" \
+                        "docker pull shivabm/jenkins-cicd-app:${BUILD_NUMBER} &&
+                        (docker stop jenkins-cicd-app || true) &&
+                        (docker rm jenkins-cicd-app || true) &&
+                        docker run -d \
+                        --name jenkins-cicd-app \
+                        --restart unless-stopped \
+                        -p 3000:3000 \
+                        shivabm/jenkins-cicd-app:${BUILD_NUMBER}"
                     '''
                 }
             }
